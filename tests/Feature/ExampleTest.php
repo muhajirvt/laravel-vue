@@ -20,6 +20,8 @@ class ExampleTest extends TestCase
     public function test_login_and_dashboard_paths_load_the_application(): void
     {
         $this->get('/login')->assertOk();
+        $this->get('/login/admin')->assertOk();
+        $this->get('/login/superadmin')->assertOk();
         $this->get('/dashboard')->assertOk();
     }
 }

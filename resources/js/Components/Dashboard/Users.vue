@@ -2,10 +2,10 @@
   <section id="user-management" class="space-y-7">
     <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
       <div>
-        <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">Workspace</p>
-        <h1 class="text-3xl font-bold tracking-tight text-slate-950">User management</h1>
+        <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">RoadReady platform</p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Platform accounts</h1>
         <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-          Create and manage the accounts that have access to your platform.
+          Create and manage accounts for the RoadReady driving-class service.
         </p>
       </div>
       <button
@@ -21,11 +21,11 @@
     <div class="grid gap-4 sm:grid-cols-2">
       <article class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div>
-          <p class="text-sm font-medium text-slate-500">Registered users</p>
+          <p class="text-sm font-medium text-slate-500">Registered accounts</p>
           <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">
             {{ pagination.total ?? 0 }}
           </p>
-          <p class="mt-1 text-xs text-slate-400">Accounts in your workspace</p>
+          <p class="mt-1 text-xs text-slate-400">Accounts on the driving-class platform</p>
         </div>
         <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-lg text-indigo-600">
           <i class="fas fa-users"></i>
@@ -40,7 +40,7 @@
             <span class="text-lg font-medium text-slate-400">/ {{ pagination.last_page || 1 }}</span>
           </p>
           <p class="mt-1 text-xs text-slate-400">
-            {{ displayStart }}–{{ displayEnd }} of {{ pagination.total ?? 0 }} users
+            {{ displayStart }}–{{ displayEnd }} of {{ pagination.total ?? 0 }} accounts
           </p>
         </div>
         <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-lg text-emerald-600">
@@ -52,8 +52,8 @@
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div class="flex flex-col gap-1 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
-          <h2 class="text-base font-semibold text-slate-900">All users</h2>
-          <p class="mt-1 text-sm text-slate-500">Review profile details and manage account records.</p>
+          <h2 class="text-base font-semibold text-slate-900">All platform accounts</h2>
+          <p class="mt-1 text-sm text-slate-500">Review profile details and manage access to RoadReady.</p>
         </div>
         <span class="inline-flex w-fit items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
           <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
@@ -65,7 +65,7 @@
         <table class="min-w-full divide-y divide-slate-100">
           <thead class="bg-slate-50/80">
             <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <th class="px-5 py-3.5 sm:px-6">User</th>
+              <th class="px-5 py-3.5 sm:px-6">Account</th>
               <th class="px-5 py-3.5">Date added</th>
               <th class="px-5 py-3.5 text-right sm:px-6">Actions</th>
             </tr>

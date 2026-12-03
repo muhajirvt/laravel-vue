@@ -2,10 +2,10 @@
   <header class="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
     <div class="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
       <div class="flex items-center gap-3">
-        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white lg:hidden">A</span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white lg:hidden">R</span>
         <div>
-          <p class="text-sm font-semibold text-slate-900">Dashboard</p>
-          <p class="hidden text-xs text-slate-500 sm:block">Manage your workspace accounts</p>
+          <p class="text-sm font-semibold text-slate-900">RoadReady dashboard</p>
+          <p class="hidden text-xs text-slate-500 sm:block">Driving-class platform administration</p>
         </div>
       </div>
 

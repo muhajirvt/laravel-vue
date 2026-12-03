@@ -52,36 +52,86 @@ class SuperAdminUserManagementTest extends TestCase
         parent::tearDown();
     }
 
-    // public function test_user_management_requires_a_superadmin(): void
-    // {
-    //     $this->getJson('/api/users')->assertUnauthorized();
+    public function test_user_management_requires_a_superadmin(): void
+    {
+        $this->getJson('/api/users')->assertUnauthorized();
 
-    //     $user = User::factory()->create();
-    //     Passport::actingAs($user);
+        $customer = User::factory()->create(['is_superadmin' => false]);
+        Passport::actingAs($customer);
 
-    //     $this->getJson('/api/users')->assertForbidden();
-    // }
+        $this->getJson('/api/users')->assertForbidden();
+    }
 
-    // public function test_superadmin_can_log_in_and_receive_a_passport_token(): void
-    // {
-    //     $admin = User::factory()->create([
-    //         'email' => 'admin@example.com',
-    //         'password' => 'correct-password',
-    //         'is_superadmin' => true,
-    //     ]);
-    //     app(ClientRepository::class)->createPersonalAccessGrantClient('Test client', 'users');
+    public function test_only_superadmins_can_sign_in_to_the_admin_portal(): void
+    {
+        app(ClientRepository::class)->createPersonalAccessGrantClient('Test client', 'users');
 
-    //     $response = $this->postJson('/api/auth/login', [
-    //         'email' => $admin->email,
-    //         'password' => 'correct-password',
-    //     ])->assertOk()
-    //         ->assertJsonPath('token_type', 'Bearer');
+        $admin = User::factory()->create([
+            'email' => 'admin@example.com',
+            'password' => 'correct-password',
+            'is_superadmin' => true,
+        ]);
+        $customer = User::factory()->create([
+            'email' => 'customer@example.com',
+            'password' => 'correct-password',
+            'is_superadmin' => false,
+        ]);
 
-    //     $this->withToken($response->json('access_token'))
-    //         ->getJson('/api/auth/current-user')
-    //         ->assertOk()
-    //         ->assertJsonPath('data.email', $admin->email);
-    // }
+        $this->postJson('/api/auth/login', [
+            'email' => $customer->email,
+            'password' => 'correct-password',
+        ])->assertUnauthorized();
+
+        $adminResponse = $this->postJson('/api/auth/login', [
+            'email' => $admin->email,
+            'password' => 'correct-password',
+        ])->assertOk()
+            ->assertJsonPath('token_type', 'Bearer')
+            ->assertJsonPath('user_type', 'admin')
+            ->assertJsonPath('user.name', $admin->name);
+
+        $this->getJson('/api/auth/current-user', [
+            'Authorization' => 'Bearer '.$adminResponse->json('access_token'),
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.email', $admin->email)
+            ->assertJsonPath('user_type', 'admin');
+    }
+
+    public function test_only_customers_can_sign_in_to_the_customer_portal(): void
+    {
+        app(ClientRepository::class)->createPersonalAccessGrantClient('Test client', 'users');
+
+        $admin = User::factory()->create([
+            'email' => 'admin@example.com',
+            'password' => 'correct-password',
+            'is_superadmin' => true,
+        ]);
+        $customer = User::factory()->create([
+            'email' => 'customer@example.com',
+            'password' => 'correct-password',
+            'is_superadmin' => false,
+        ]);
+
+        $this->postJson('/api/auth/login/customer', [
+            'email' => $admin->email,
+            'password' => 'correct-password',
+        ])->assertUnauthorized();
+
+        $customerResponse = $this->postJson('/api/auth/login/customer', [
+            'email' => $customer->email,
+            'password' => 'correct-password',
+        ])->assertOk()
+            ->assertJsonPath('user_type', 'customer')
+            ->assertJsonPath('user.name', $customer->name);
+
+        $this->getJson('/api/auth/current-user', [
+            'Authorization' => 'Bearer '.$customerResponse->json('access_token'),
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.email', $customer->email)
+            ->assertJsonPath('user_type', 'customer');
+    }
 
     public function test_superadmin_seeder_persists_credentials_in_the_database(): void
     {
