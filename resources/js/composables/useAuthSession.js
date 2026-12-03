@@ -1,19 +1,24 @@
 import axios from "axios";
 import { ref } from "vue";
 
-export const LOGIN_PATH = "/login";
+export const LOGIN_PATH = "/login/superadmin";
+export const CUSTOMER_LOGIN_PATH = "/login";
 export const DASHBOARD_PATH = "/dashboard";
 
 export function useAuthSession() {
   const isAuthenticated = ref(false);
   const isChecking = ref(true);
-  const adminUser = ref(null);
+  const currentUser = ref(null);
+  const userType = ref(null);
 
   const redirectTo = (path) => {
     if (window.location.pathname !== path) {
       window.location.replace(path);
     }
   };
+
+  const getCustomerLandingPath = () =>
+    window.location.pathname === CUSTOMER_LOGIN_PATH ? CUSTOMER_LOGIN_PATH : "/";
 
   const getStoredToken = () => {
     const savedToken = localStorage.getItem("access_token");
@@ -39,7 +44,8 @@ export function useAuthSession() {
     localStorage.removeItem("access_token");
     sessionStorage.removeItem("access_token");
     delete axios.defaults.headers.common.Authorization;
-    adminUser.value = null;
+    currentUser.value = null;
+    userType.value = null;
     isAuthenticated.value = false;
 
     if (redirect) {
@@ -47,18 +53,28 @@ export function useAuthSession() {
     }
   };
 
-  const authenticate = (token) => {
+  const authenticate = (token, type, user) => {
     applyToken(token);
-    redirectTo(DASHBOARD_PATH);
+    userType.value = type;
+    currentUser.value = user;
+
+    if (type === "admin") {
+      redirectTo(DASHBOARD_PATH);
+    }
   };
 
   const logout = async () => {
+    const redirectPath = userType.value === "customer"
+      ? getCustomerLandingPath()
+      : LOGIN_PATH;
+
     try {
       await axios.post("/api/auth/logout");
     } catch {
       window.alert("The server could not revoke this token. Your local session has been cleared.");
     } finally {
-      clearSession();
+      clearSession(false);
+      redirectTo(redirectPath);
     }
   };
 
@@ -68,7 +84,9 @@ export function useAuthSession() {
     if (!token) {
       clearSession(false);
       isChecking.value = false;
-      redirectTo(LOGIN_PATH);
+      if (![ "/", CUSTOMER_LOGIN_PATH, LOGIN_PATH ].includes(window.location.pathname)) {
+        redirectTo(LOGIN_PATH);
+      }
       return;
     }
 
@@ -76,20 +94,27 @@ export function useAuthSession() {
 
     try {
       const response = await axios.get("/api/auth/current-user");
-      adminUser.value = response.data.data;
+      currentUser.value = response.data.data;
+      userType.value = response.data.user_type;
       isChecking.value = false;
-      redirectTo(DASHBOARD_PATH);
+      const redirectPath = userType.value === "admin"
+        ? DASHBOARD_PATH
+        : getCustomerLandingPath();
+      redirectTo(redirectPath);
     } catch {
       clearSession(false);
       isChecking.value = false;
-      redirectTo(LOGIN_PATH);
+      if (![ "/", CUSTOMER_LOGIN_PATH, LOGIN_PATH ].includes(window.location.pathname)) {
+        redirectTo(LOGIN_PATH);
+      }
     }
   };
 
   return {
     isAuthenticated,
     isChecking,
-    adminUser,
+    currentUser,
+    userType,
     authenticate,
     checkSession,
     clearSession,
